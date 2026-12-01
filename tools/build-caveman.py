@@ -80,7 +80,6 @@ COPY = [
 
     # Buttons
     (">read case study</a>", ">read hunt story</a>"),
-    (">case study coming soon</span>", ">story come later</span>"),
 
     # ---- Recommendations (quotes stay in the tribe's own words)
     ('<h2 id="recs-title">recommendations</h2>', '<h2 id="recs-title">tribe say</h2>'),

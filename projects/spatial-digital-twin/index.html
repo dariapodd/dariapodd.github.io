@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatial digital twin: Daria Podrezova</title>
+<meta name="description" content="Case study: GIS visualisations, a digital twin and an AI-assisted planning platform for the processing industry, from sales prototypes to a delivered PoC web app.">
+<link rel="icon" href="../../favicon-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="../../fonts/KodeMono.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  /* Kode Mono, self-hosted (full character set). License: fonts/OFL.txt */
+  @font-face {
+    font-family: "Kode Mono";
+    src: url("../../fonts/KodeMono.ttf") format("truetype");
+    font-weight: 400 700;
+    font-display: swap;
+  }
+
+  /* Same tokens as the homepage */
+  :root {
+    --bg: #1e1d19;
+    --bg-mid: #2c2b29;
+    --bg-glow: #393938;
+    --ink: #dddcc8;
+    --accent: #00ffcc;
+    --rule: #3d414a;
+
+    --nav-fs: 16px;
+    --margin-line: 26px;
+    --content-left: 160px;
+    --text-left: calc(var(--margin-line) + 1px + var(--content-left));
+    --gutter: 53px;
+  }
+  @media (max-width: 700px) {
+    :root { --content-left: 26px; }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    position: relative;
+    min-height: 100vh;
+    /* Figma: a tall radial glow down the middle of the page */
+    background: radial-gradient(960px 2887px at 50% 50%, var(--bg-glow), var(--bg-mid) 50%, var(--bg)) var(--bg);
+    color: var(--ink);
+    font-family: "Kode Mono", ui-monospace, monospace;
+  }
+  /* Vertical margin line, the full height of the page */
+  body::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--margin-line);
+    width: 1px;
+    background: var(--rule);
+    pointer-events: none;
+  }
+
+  /* ---------- Resume button (as on the homepage) ---------- */
+  .resume {
+    position: fixed;
+    z-index: 10;
+    top: 32px;
+    right: 32px;
+    padding: 12.5px 32px 11.5px;
+    border-radius: 12px;
+    background: rgba(28, 71, 56, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 4px 32px rgba(0, 0, 0, 0.25);
+    color: var(--accent);
+    font: 400 var(--nav-fs)/1.2 "Kode Mono", ui-monospace, monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .resume:hover { font-weight: 600; }
+  @supports (corner-shape: squircle) {
+    .resume { border-radius: 24px; corner-shape: squircle; }
+  }
+  @supports (text-box: trim-both cap alphabetic) {
+    .resume { text-box: trim-both cap alphabetic; padding-top: 15.6px; padding-bottom: 15.6px; }
+  }
+
+  /* ---------- Page ---------- */
+  .page {
+    padding: 131px var(--gutter) 217px var(--text-left);
+  }
+  .back {
+    display: inline-block;
+    padding: 16px 0;
+    color: var(--accent);
+    font-size: var(--nav-fs);
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .back:hover { font-weight: 600; }
+  .back--end { margin-top: 120px; }
+
+  .case {
+    display: flex;
+    flex-direction: column;
+    gap: 120px;
+    max-width: 1086px;
+    padding-top: 48px;
+  }
+
+  h1, h2 {
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  h1 { font-size: 60px; line-height: 1.2; }
+  h2 { font-size: 48px; line-height: 1.2; }
+  @media (max-width: 700px) {
+    h1 { font-size: 36px; }
+    h2 { font-size: 32px; }
+  }
+
+  /* Body copy: Chakra Petch Light, 16/22.4, 12px between paragraphs */
+  .text, .lead, .caption, .apps, .awards, .review {
+    color: #fff;
+    font: 300 16px/1.4 "Chakra Petch", system-ui, sans-serif;
+  }
+  .text { max-width: 513px; }
+  .text p { margin: 0; }
+  .text p + p { margin-top: 12px; }
+
+  /* ---------- Intro: problem and solution side by side ---------- */
+  .intro { display: flex; flex-direction: column; gap: 80px; }
+  .meta {
+    margin: 0;
+    color: #fff;
+    font-size: 16px;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .columns { display: flex; gap: 80px; align-items: flex-start; }
+  .columns > section { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 36px; }
+  .columns .text { max-width: none; }
+  .lead { font-weight: 500; font-size: 20px; line-height: normal; }
+  .lead p { margin: 0; }
+  .lead p + p { margin-top: 24px; }
+  /* Platforms it's built on (Figma 263:1830) */
+  .tech-logos { display: flex; align-items: center; gap: 50px; opacity: 0.4; }
+  .tech-logos img { display: block; }
+  /* Recognition (Figma 284:26) */
+  .awards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; font-size: 14px; line-height: normal; margin-top: -4px; }
+  .awards li { display: flex; flex-direction: column; gap: 4px; }
+  .awards strong { font-weight: inherit; color: #fff; }
+  .awards span { color: var(--ink); }
+
+  /* ---------- Sections ---------- */
+  .section { display: flex; flex-direction: column; gap: 36px; }
+
+  /* Results: four big numbers */
+  .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 32px; margin: 0; }
+  .results div { display: flex; flex-direction: column; gap: 8px; }
+  .results dt { order: 2; color: #fff; font: 300 16px/1.4 "Chakra Petch", system-ui, sans-serif; }
+  .results dd { order: 1; margin: 0; color: var(--accent); font: 400 60px/1 "Kode Mono", ui-monospace, monospace; }
+
+  /* The apps, and what each one replaced */
+  .apps { width: 100%; border-collapse: collapse; }
+  .apps th {
+    padding: 0 24px 12px 0;
+    border-bottom: 1px solid var(--rule);
+    color: rgba(221, 220, 200, 0.6);
+    font: 400 14px/1.2 "Kode Mono", ui-monospace, monospace;
+    letter-spacing: 0.1em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .apps td { padding: 16px 24px 16px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .apps td:first-child { width: 24%; color: var(--ink); font-weight: 600; }
+  .apps td:nth-child(2) { width: 40%; }
+  .apps td:last-child { color: rgba(255, 255, 255, 0.65); }
+
+  /* ---------- Figures ---------- */
+  figure.shot { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .caption { text-align: center; }
+  @supports (corner-shape: squircle) {
+    .shot img { border-radius: 24px; corner-shape: squircle; }
+  }
+
+  /* Closing note: 48px under the last caption rather than a full 120px section gap */
+  .note { margin: -72px 0 0; color: rgba(255, 255, 255, 0.6); font: 300 14px/1.4 "Chakra Petch", system-ui, sans-serif; }
+
+  /* ---------- Narrow screens ---------- */
+  @media (max-width: 1100px) {
+    .columns { flex-direction: column; gap: 64px; }
+    .results { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 800px) {
+    .page { padding-top: 112px; }
+    .case { gap: 80px; }
+    .note { margin-top: -32px; }   /* still 48px under the last caption */
+    .intro { gap: 40px; }
+    /* The table becomes a list of cards */
+    .apps thead { display: none; }
+    .apps, .apps tbody, .apps tr, .apps td { display: block; width: auto !important; }
+    .apps tr { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+    .apps td { padding: 0; border: 0; }
+    .apps td + td { margin-top: 8px; }
+    .apps td:last-child::before { content: "Replaced: "; color: rgba(221, 220, 200, 0.6); }
+  }
+  @media (max-width: 500px) {
+    .results { grid-template-columns: 1fr; }
+  }
+  /* NDA disclaimer, right under the meta line */
+  .meta-block { display: flex; flex-direction: column; gap: 4px; }
+  .disclaimer { margin: 0; color: rgba(221, 220, 200, 0.8); font: 300 16px/1.4 "Chakra Petch", system-ui, sans-serif; }
+
+  /* Reviews: quote, then the author in bold */
+  .review { margin: 0; display: flex; flex-direction: column; gap: 12px; max-width: 513px; }
+  .review blockquote { margin: 0; }
+  .review blockquote p { margin: 0; }
+  .review blockquote p + p { margin-top: 12px; }
+  .review figcaption { font-weight: 600; }
+  .reviews { display: flex; flex-direction: column; gap: 48px; }
+  .text a { color: var(--accent); text-decoration: none; }
+  .text a:hover { font-weight: 600; }
+  /* All sessions: a numbered list in columns */
+  .sessions { columns: 3 220px; column-gap: 40px; margin: 0; padding: 0; list-style: none; font: 300 16px/1.4 "Chakra Petch", system-ui, sans-serif; }
+  .sessions li { break-inside: avoid; padding: 4px 0; }
+  .sessions .guest { color: rgba(221, 220, 200, 0.6); }
+  .sessions b { display: inline-block; min-width: 3.4em; color: var(--accent); font: 400 14px/1.4 "Kode Mono", ui-monospace, monospace; }
+  /* Screen recording, already cropped to hide an internal project title */
+  .clip { overflow: hidden; border-radius: 12px; background: #fff; }
+  .clip video { display: block; width: 100%; height: auto; }
+  @supports (corner-shape: squircle) { .clip { border-radius: 24px; corner-shape: squircle; } }
+  /* Lesson examples: one row, every item the same height (width follows its aspect ratio) */
+  figure.examples { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+  .examples-row { display: flex; gap: 12px; overflow-x: auto; }
+  .ex { position: relative; flex: calc(var(--ar)) 1 0; min-width: 160px; aspect-ratio: var(--ar); overflow: hidden; border-radius: 12px; background: #000; }
+  .ex img, .ex video, .ex iframe { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .ex span {
+    position: absolute; left: 8px; bottom: 8px;
+    padding: 4px 8px; border-radius: 6px;
+    background: rgba(0, 0, 0, 0.65); color: #fff;
+    font: 400 12px/1.2 "Kode Mono", ui-monospace, monospace; letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+  @supports (corner-shape: squircle) { .ex { border-radius: 24px; corner-shape: squircle; } }
+
+  /* Glass buttons, as on the homepage (Figma 387:1964): deep green fill, 40px background blur,
+     a light top edge and a soft inner glow from below; the floating resume button casts a shadow */
+  .resume, .button, .text .button {
+    background: rgba(28, 71, 56, 0.78);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 -10px 18px rgba(255, 255, 255, 0.03);
+  }
+  .resume {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 -10px 18px rgba(255, 255, 255, 0.03),
+      0 8px 32px rgba(0, 0, 0, 0.35);
+  }
+</style>
+</head>
+<body>
+  <a class="resume" href="../../resume-daria-podrezova.pdf" target="_blank" rel="noopener">resume and contacts</a>
+
+  <main class="page">
+    <a class="back" href="../../enterprise/#project-9">← Back to projects</a>
+
+    <article class="case">
+      <header class="intro">
+        <h1>Spatial digital twin</h1>
+        <div class="meta-block">
+          <p class="meta">UX Lead · Processing industry · GIS visualisations, digital twin, AI-assisted planning</p>
+          <p class="disclaimer">Note: this case study has some internal branding and content white-labelled due to NDA restrictions.</p>
+        </div>
+      </header>
+
+      <figure class="shot">
+        <img src="../../enterprise/assets/project-9-digital-twin.jpg" width="1440" height="1160"
+             alt="Insights view of the digital twin on a laptop: satellite map of a mine site with AI-generated cards for work orders, incidents, stockpiles and facilities">
+      </figure>
+
+      <section class="section" aria-labelledby="reviews">
+        <h2 id="reviews">What people said</h2>
+        <div class="reviews">
+        <figure class="review">
+          <blockquote>
+            <p>Daria consistently provides excellent outputs herself, as well as governance and quality assurance on the rest of the design team’s outputs. This ensures we deliver valuable work and a well-designed product. Daria is clearly a technical design expert and we benefit greatly from her experience and skillset.</p>
+            <p>Aside from her technical skill as a designer, Daria provides the governance over the design team’s work, ensuring consistency and a highly professional result every time.</p>
+            <p>Daria always has a very clear and demonstrable impact on the project. Thanks to her very high quality design work, the products end up working well and looking amazing, which helps us sell and deliver better.</p>
+          </blockquote>
+          <figcaption>— P., Project Manager</figcaption>
+        </figure>
+        <figure class="review">
+          <blockquote>
+            <p>Daria, your design work on the two new product components demonstrates exceptional quality. The creativity you infused into the components enhances the user experience and aligns perfectly with our overall product vision. Your attention to detail is impeccable. Thank you, Daria!</p>
+            <p>Daria displays a remarkable blend of creativity and technical expertise. Her ability to envision innovative design solutions while maintaining a focus on usability is a valuable asset. A keen eye for detail ensures that her work is consistently polished and aligns with quality standards. These strengths collectively make her a highly skilled and impactful Designer.</p>
+          </blockquote>
+          <figcaption>— A., GIS Solution Architect</figcaption>
+        </figure>
+        </div>
+      </section>
+    </article>
+    <a class="back back--end" href="../../enterprise/#project-9">← Back to projects</a>
+  </main>
+
+<script src="../../back.js"></script>
+<!-- Visitor stats (GoatCounter: no cookies). Skips localhost and browsers marked on /not-me/ -->
+<script data-goatcounter="https://dariapodd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
