@@ -393,7 +393,7 @@
   .project-award img { display: block; width: 100%; height: auto; }
   .project-award picture::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 13.1px rgba(255, 255, 255, 0.3); pointer-events: none; }
 
-  /* Second screenshot that fades in while the screenshot itself is hovered (light mode of the same app) */
+  /* Second screenshot that fades in while the screenshot itself is hovered (project 1: greyscale by default, colour on hover) */
   .project-shot-link .shot-alt { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s ease; }
   .project-shot-link:hover .shot-alt { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .project-shot-link .shot-alt { transition: none; } }
@@ -797,8 +797,8 @@
       </div>
 
       <a class="project-shot project-shot--track project-shot-link" href="../projects/spatial-collaboration/" tabindex="-1" aria-hidden="true">
-        <img src="../enterprise/assets/project-1-tunnel-bw.jpg" width="1532" height="1014" alt="Track maintenance app: layer list, 360° imagery inside a rail tunnel, and a map with access roads and exclusion zones">
-        <img class="shot-alt" src="../enterprise/assets/project-1-track-light.jpg" width="1532" height="1014" loading="lazy" alt="">
+        <img src="../enterprise/assets/project-1-track-desat.jpg" width="1532" height="1014" alt="Track maintenance app: layer list, 360° imagery inside a rail tunnel, and a map with access roads and exclusion zones">
+        <img class="shot-alt" src="../enterprise/assets/project-1-track-color.jpg" width="1532" height="1014" loading="lazy" alt="">
       </a>
       <div class="micro micro--sphere" aria-hidden="true"></div>
     </section>
