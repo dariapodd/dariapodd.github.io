@@ -75,8 +75,8 @@ COPY = [
      "<p>Whole APAC tribe come to Daria for prototype help. 68 fire-teaching sessions on big prototype and automation magic. Plus help one by one.</p>"),
 
     ('<h2 id="project-9">Spatial digital twin</h2>', '<h2 id="project-9">Big hole magic twin</h2>'),
-    ("<p><strong>UX Lead.</strong> GIS visualisations, digital twin and AI-assisted planning platform for the processing industry. Interactive prototypes for sales pitches, PoC web app delivered.</p>",
-     "<p><strong>UX Lead.</strong> Mining tribe. Big hole, far away. Many rocks, many machines. Daria make magic map copy of whole hole, with AI helper for planning. Prototypes to show chiefs. Web app made.</p>"),
+    ("<p><strong>UX Designer.</strong> GIS visualisations, digital twin and AI-assisted planning platform for the processing industry. Interactive prototypes for sales pitches, PoC web app delivered.</p>",
+     "<p><strong>UX Designer.</strong> Mining tribe. Big hole, far away. Many rocks, many machines. Daria make magic map copy of whole hole, with AI helper for planning. Prototypes to show chiefs. Web app made.</p>"),
 
     # Buttons
     (">read case study</a>", ">read hunt story</a>"),
