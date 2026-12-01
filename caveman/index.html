@@ -461,6 +461,8 @@
   /* Project 1 (4D) screenshot: Figma 230:428 / 432:40 are 732×507, and it sits 15px further left on wide screens */
   .project-shot--p1 { aspect-ratio: 732 / 507; }
   @media (min-width: 1280px) { .project-shot--p1 { width: 50.83%; margin-left: -15px; } }   /* 732 / 1440 */
+  /* Square right corners on wide screens (doubled class beats the squircle radius further down) */
+  @media (min-width: 1280px) { .project-shot.project-shot--p1 { border-top-right-radius: 0; border-bottom-right-radius: 0; } }
   /* Fashion apps: the store assistant app on a stand (Figma 263:1785), vertically centred,
      rounded on the left and running off the block's right edge */
   .project-shot--fashion {
