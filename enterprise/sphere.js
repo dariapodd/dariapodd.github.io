@@ -8,7 +8,7 @@
 //     cap       graduation cap (education)
 //     temple    portico with columns and pediment (government)
 //     sparkle   four-pointed AI sparkle (Figma & AI enablement)
-//     tesseract cube within a cube (spatial digital twin)
+//     tesseract cube within a cube (spatial insights platform / digital twin)
 //     hand      open hand, palm to the viewer (Deaf community)
 (() => {
   // Line colour: #9b998a (Figma), or the page's --micro-ink ("r, g, b") where a style sets one
