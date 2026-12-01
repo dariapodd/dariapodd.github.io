@@ -456,8 +456,9 @@
     pointer-events: none;
   }
   .project-shot-link:hover::after { opacity: 1; }
-  /* Project 1 (4D) screenshot sits 15px further left on wide screens */
-  @media (min-width: 1280px) { .project-shot--p1 { margin-left: -15px; } }
+  /* Project 1 (4D) screenshot: Figma 230:428 / 432:40 are 732×507, and it sits 15px further left on wide screens */
+  .project-shot--p1 { aspect-ratio: 732 / 507; }
+  @media (min-width: 1280px) { .project-shot--p1 { width: 50.83%; margin-left: -15px; } }   /* 732 / 1440 */
   /* Fashion apps: the store assistant app on a stand (Figma 263:1785), vertically centred,
      rounded on the left and running off the block's right edge */
   .project-shot--fashion {
@@ -798,8 +799,8 @@
       </div>
 
       <a class="project-shot project-shot--track project-shot--p1 project-shot-link" href="projects/spatial-collaboration/" tabindex="-1" aria-hidden="true">
-        <img src="enterprise/assets/project-1-track-desat.jpg?v=3" width="1532" height="1014" alt="Track maintenance app: layer list, 360° imagery inside a rail tunnel, and a map with access roads and exclusion zones">
-        <img class="shot-alt" src="enterprise/assets/project-1-track-color.jpg?v=4" width="1532" height="1014" loading="lazy" alt="">
+        <img src="enterprise/assets/project-1-track-desat.jpg?v=5" width="2928" height="2028" alt="Track maintenance app: layer list, 360° imagery inside a rail tunnel, and a map with access roads and exclusion zones">
+        <img class="shot-alt" src="enterprise/assets/project-1-track-color.jpg?v=5" width="2928" height="2028" loading="lazy" alt="">
       </a>
       <div class="micro micro--sphere" aria-hidden="true"></div>
     </section>
