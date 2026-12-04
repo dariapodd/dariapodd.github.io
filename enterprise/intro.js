@@ -4,9 +4,9 @@
 //      0 –  600 ms  stars (and the ruled lines) fade in from charcoal
 //    600 – 1600 ms  the fractal appears in the centre and grows   } julia.js, which reads
 //   1600 – 2600 ms  it zooms and morphs into its place, top right } window.heroIntro
-//   2600 – 6600 ms  the headline types in
+//   2600 – 6600 ms  the headline types in; then the caret morphs into the diamond full stop
 //   6600 – 7200 ms  the intro paragraph fades in
-//   7200 ms –       logo tiles come in one after another ("Tip" motion, Figma 437:353, at half speed)
+//   7200 ms –       logo tiles come in one after another ("Tip" motion, Figma 437:353, 4/3 of its length, 100 ms apart)
 //   then            resume button, style menu line and scroll hint fade in; scrolling unlocks
 //                   and the projects fade in
 // A click, key press, wheel or touch skips straight to the end.
@@ -19,10 +19,10 @@
   // Without WebGL2 there is no fractal, so the headline starts right after the stars
   let gl = false;
   try { gl = !!document.createElement("canvas").getContext("webgl2"); } catch (e) {}
-  const TYPE = gl ? 2600 : 600, TYPE_LEN = 4000, SUB = 600, STAGGER = 200, UI = 600, MAIN = 1000;
+  const TYPE = gl ? 2600 : 600, TYPE_LEN = 4000, SUB = 600, STAGGER = 100, UI = 600, MAIN = 1000;
   const logos = [...hero.querySelectorAll(".logos li")];
   const LOGOS = TYPE + TYPE_LEN + SUB;
-  const BUTTONS = LOGOS + STAGGER * Math.max(0, logos.length - 1) + 1000;   // last tile mostly settled
+  const BUTTONS = LOGOS + STAGGER * Math.max(0, logos.length - 1) + 670;   // last tile mostly settled
   const DONE = BUTTONS + UI;
 
   scrollTo(0, 0);
@@ -31,6 +31,7 @@
 
   // Typewriter: every character of the headline in its own span, shown one by one, with a caret
   const original = h1.innerHTML, chars = [];
+  let dot = null;   // the diamond full stop isn't typed: the caret turns into it
   const wrap = (node) => {
     for (const n of [...node.childNodes]) {
       if (n.nodeType === 3) {
@@ -41,7 +42,7 @@
         }
         n.replaceWith(f);
       } else if (n.nodeType === 1 && n.tagName !== "BR") {
-        if (n.classList.contains("dot")) { n.classList.add("tw"); chars.push(n); } else wrap(n);
+        if (n.classList.contains("dot")) { n.classList.add("tw"); dot = n; } else wrap(n);
       }
     }
   };
@@ -58,6 +59,16 @@
     while (shown < n) chars[shown++].classList.add("on");
     if (shown) chars[shown - 1].after(caret);
     if (shown < chars.length) typing = requestAnimationFrame(type);
+    else toDot();
+  };
+  // The caret bar slides, turns and squares up onto the full stop's place, then the dot takes over
+  const MORPH = 600;
+  const toDot = () => {
+    if (!dot) { caret.remove(); return; }
+    caret.style.setProperty("--dx", dot.offsetLeft - caret.offsetLeft + "px");
+    caret.style.setProperty("--dy", dot.offsetTop - caret.offsetTop + "px");
+    caret.classList.add("to-dot");
+    at(MORPH, () => { dot.classList.add("on"); caret.remove(); });
   };
 
   // Stage classes on <html>; the CSS (index.html, "Loading intro") turns each part on
@@ -65,7 +76,7 @@
   at(TYPE, () => { h1.prepend(caret); typing = requestAnimationFrame(type); });
   at(TYPE + TYPE_LEN, () => d.classList.add("s-sub"));
   at(LOGOS, () => d.classList.add("s-logos"));
-  at(BUTTONS, () => { caret.remove(); d.classList.add("s-ui"); });
+  at(BUTTONS, () => d.classList.add("s-ui"));
   at(DONE, () => finish(false));
 
   let finished = false;
@@ -76,7 +87,7 @@
     removeEventListener("keydown", skip); removeEventListener("pointerdown", skip);
     removeEventListener("wheel", skip); removeEventListener("touchstart", skip);
     window.heroIntro.done = true;
-    if (skipped) { chars.forEach((c) => c.classList.add("on")); caret.remove(); }
+    if (skipped) { chars.forEach((c) => c.classList.add("on")); if (dot) dot.classList.add("on"); caret.remove(); }
     d.classList.add("s-stars", "s-sub", "s-logos", "s-ui", "s-done");
     // Once the last fades have run, drop the intro classes and the per-character spans
     setTimeout(() => {

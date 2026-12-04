@@ -728,25 +728,30 @@
   html.is-intro.s-stars .hero .julia-stars,
   html.is-intro.s-stars .hero h1::before,
   html.is-intro.s-stars body::before { opacity: 1; }
-  /* Typewriter: each character is a span; the caret is an accent bar on the baseline */
+  /* Typewriter: each character is a span; the caret is an accent bar on the baseline. When the
+     typing ends it morphs into the diamond full stop: intro.js sets --dx/--dy to the dot's box */
   html.is-intro .hero h1 .tw { opacity: 0; }
   html.is-intro .hero h1 .tw.on { opacity: 1; }
   .hero h1 .tw-caret { position: relative; display: inline-block; width: 0; }
   .hero h1 .tw-caret::after {
-    content: ""; position: absolute; left: 0.05em; bottom: 0.02em; width: 0.5em; height: 0.08em;
+    content: ""; position: absolute; left: 0.05em; top: -0.1em; width: 0.5em; height: 0.08em;
     background: var(--accent); animation: tw-blink 0.8s steps(1) infinite;
+    transition: left 0.6s cubic-bezier(0.65, 0, 0.35, 1), top 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+                width 0.6s cubic-bezier(0.65, 0, 0.35, 1), height 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+                rotate 0.6s cubic-bezier(0.65, 0, 0.35, 1);
   }
+  .hero h1 .tw-caret.to-dot::after { left: var(--dx); top: var(--dy); width: 10px; height: 10px; rotate: 45deg; animation: none; }
   @keyframes tw-blink { 50% { opacity: 0; } }
   html.is-intro .hero .intro { opacity: 0; transition: opacity 0.6s ease; }
   html.is-intro.s-sub .hero .intro { opacity: 1; }
-  /* Logo tiles: Figma's "Tip" motion (437:353) at half speed, one tile after another */
+  /* Logo tiles: Figma's "Tip" motion (437:353) at 4/3 of its length, 100ms apart */
   html.is-intro .logos li { opacity: 0; }
   html.is-intro.s-logos .logos li {
-    animation: tip-fade 0.8s cubic-bezier(0.5, 0, 0.5, 1) both,
-               tip-turn 1.8s cubic-bezier(0.05, 0.4, 0.5, 1) both,
-               tip-grow 1.6s cubic-bezier(0.05, 0.4, 0.5, 1) both,
-               tip-rise 2s cubic-bezier(0.05, 0.4, 0.5, 1) both;
-    animation-delay: calc(var(--i, 0) * 200ms);
+    animation: tip-fade 0.53s cubic-bezier(0.5, 0, 0.5, 1) both,
+               tip-turn 1.2s cubic-bezier(0.05, 0.4, 0.5, 1) both,
+               tip-grow 1.07s cubic-bezier(0.05, 0.4, 0.5, 1) both,
+               tip-rise 1.33s cubic-bezier(0.05, 0.4, 0.5, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
   }
   @keyframes tip-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes tip-turn { from { rotate: -20deg; } to { rotate: 0deg; } }
