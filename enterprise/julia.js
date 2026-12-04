@@ -13,12 +13,14 @@ hero.prepend(cv,veil);
 //  - 600-1024px: it brightens evenly to the full left-to-right fade (veil at full strength)
 //  - 1024-1440px: the fade and the veil ease off; 1440px and wider: no fade, no veil
 const DIM_FROM=600,VEIL_FROM=1024,VEIL_TO=1440,DIM_MIN=.35;
+// During the loading intro the fractal starts in the centre with no fade or veil; vp eases them in
+let vp=window.heroIntro&&!window.heroIntro.done?0:1;
 const fadeVeil=()=>{
  const w=hero.clientWidth,cl=x=>Math.max(0,Math.min(1,x));
  const b=DIM_MIN+(1-DIM_MIN)*cl((w-DIM_FROM)/(VEIL_FROM-DIM_FROM));   // overall brightness
  const t=cl((w-VEIL_FROM)/(VEIL_TO-VEIL_FROM));                       // fade and veil easing off
- veil.style.opacity=1-t;
- const a=k=>(b*(k+(1-k)*t)).toFixed(3);
+ veil.style.opacity=(1-t)*vp;
+ const a=k=>(1+(b*(k+(1-k)*t)-1)*vp).toFixed(3);
  cv.style.webkitMaskImage=cv.style.maskImage=`linear-gradient(90deg, rgba(0,0,0,${a(.1)}) 0%, rgba(0,0,0,${a(.3)}) 38%, rgba(0,0,0,${a(1)}) 70%)`;
 };
 fadeVeil();new ResizeObserver(fadeVeil).observe(hero);
@@ -150,6 +152,14 @@ const EXPOSURE=-0.6;
 // Every screen size uses the laptop position, with the fractal on the right ("narrow" is kept in
 // POSITION, unused, in case phones need their own again)
 const layout=()=>'wide';
+// Loading intro (enterprise/intro.js sets window.heroIntro when it plays), times in ms:
+//  300-800   fades in and grows in the centre of the screen: c·real goes from -0.861 (nothing
+//            there yet) to -0.017, the rest of c and the 4D slice as in START
+//  800-1300  zooms and morphs into place: position to POSITION.wide, c and w to the site's values
+const INTRO={start:{cx:-.861,cy:.163,cz:.56,cw:-.599,w:-.753},grownCx:-.017,
+ centre:{roll:0,yaw:4.145775390625007,pitch:.6840480957031247},size:.8,fade:[300,550],grow:[300,800],zoom:[800,1300]};
+const introTime=()=>{const I=window.heroIntro;if(!I||I.done)return null;const t=performance.now()-I.t0;return t<INTRO.zoom[1]?t:null};
+let inIntro=false;
 // Fine-tuning: open the page with #adjust. Drag moves the object, Shift-drag turns it clockwise or
 // anticlockwise, Alt-drag orbits the camera, scroll zooms. "Copy position" puts the JSON on the
 // clipboard: paste it over POSITION above to save it.
@@ -202,13 +212,25 @@ function adjust(){
   const W=Math.max(2,Math.round(hero.clientWidth*dpr*(dragging?.4:sc))),H=Math.max(2,Math.round(hero.clientHeight*dpr*(dragging?.4:sc)));
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   gl.viewport(0,0,W,H);
-  const L=POS[layout()],asp=W/H;
+  let L=POS[layout()],c=[S.cx,S.cy,S.cz,S.cw],w=S.w;const asp=W/H;
+  const it=introTime();
+  if(it!=null){
+   const cl=x=>Math.max(0,Math.min(1,x)),io=x=>(x=cl(x))<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,mix=(a,b,k)=>a+(b-a)*k;
+   const g=io((it-INTRO.grow[0])/(INTRO.grow[1]-INTRO.grow[0])),z=io((it-INTRO.zoom[0])/(INTRO.zoom[1]-INTRO.zoom[0]));
+   const A=INTRO.start,vh=innerHeight,hh=hero.clientHeight,C=INTRO.centre;
+   // Centre of the screen (not of the hero, which can be taller), sized to the screen
+   const cen={u:.5,v:Math.min(.5,vh/2/hh),z:INTRO.size*Math.min(vh,innerWidth*.8)/hh,roll:C.roll,yaw:C.yaw,pitch:C.pitch};
+   L={};for(const k in cen)L[k]=mix(cen[k],POS[layout()][k],z);
+   c=[mix(mix(A.cx,INTRO.grownCx,g),S.cx,z),mix(A.cy,S.cy,z),mix(A.cz,S.cz,z),mix(A.cw,S.cw,z)];w=mix(A.w,S.w,z);
+   cv.style.opacity=cl((it-INTRO.fade[0])/(INTRO.fade[1]-INTRO.fade[0])).toFixed(3);
+   vp=z;fadeVeil();inIntro=true;
+  }else if(inIntro){inIntro=false;vp=1;fadeVeil();cv.style.opacity=''}
   f('uShift',(L.u-.5)*2*asp,(.5-L.v)*2);f('uRoll',L.roll);f('uExp',Math.pow(2,EXPOSURE));
   const dA=S.drift*.12;
   f('uRes',W,H);f('uYaw',L.yaw);f('uPitch',L.pitch);f('uDist',S.dist/L.z);
   f('uRot',S.rx*R,S.ry*R,S.rz*R);
-  f('uC',S.cx+M.c+dA*Math.sin(tDrift*.7),S.cy+dA*Math.sin(tDrift*.53+1),S.cz+dA*Math.sin(tDrift*.31+2),S.cw+dA*Math.sin(tDrift*.43+3));
-  gl.uniform1i(U.uIter,S.iter);f('uPow',S.pow);f('uW',S.w+M.w);f('uBn',S.bn);f('uJb',S.jb);f('uSkip',0);
+  f('uC',c[0]+M.c+dA*Math.sin(tDrift*.7),c[1]+dA*Math.sin(tDrift*.53+1),c[2]+dA*Math.sin(tDrift*.31+2),c[3]+dA*Math.sin(tDrift*.43+3));
+  gl.uniform1i(U.uIter,S.iter);f('uPow',S.pow);f('uW',w+M.w);f('uBn',S.bn);f('uJb',S.jb);f('uSkip',0);
   const sg=S.flip?-1:1,el=S.cutEl*R,az=S.cutAz*R;
   f('uCut',S.cut);f('uCutN',sg*Math.cos(el)*Math.sin(az),sg*Math.sin(el),sg*Math.cos(el)*Math.cos(az));f('uCutD',sg*S.cutD);
   f('uEps',Math.pow(10,-2.2-1.6*S.detail));
@@ -236,7 +258,7 @@ function adjust(){
   return false;
  };
  const inImage=e=>{
-  if(document.querySelector('.julia-grab')||e.target.closest('a,button,.logos li,.intro,.julia-adjust'))return false;
+  if(document.documentElement.classList.contains('is-intro')||document.querySelector('.julia-grab')||e.target.closest('a,button,.logos li,.intro,.julia-adjust'))return false;
   const b=hero.getBoundingClientRect();
   if(layout()==='wide'&&(e.clientX-b.left)/b.width<.45)return false;
   return !overText(e.clientX,e.clientY);

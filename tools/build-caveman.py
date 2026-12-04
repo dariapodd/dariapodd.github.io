@@ -101,6 +101,9 @@ COPY = [
     # Hero: the asteroid belt (lorenz.js, belt mode) instead of the fractal; the recommendations
     # keep the attractor beside them, its travelling dot in the red accent
     ('<script src="enterprise/julia.js" defer></script>\n', ""),
+    # No loading intro here (it animates the fractal): drop the script and the switch in <head>
+    ('<script src="enterprise/intro.js" defer></script>\n', ""),
+    ('      d.classList.add("is-intro");\n', ""),
     ("  </header>", '    <div class="micro micro--lorenz" data-mode="belt" aria-hidden="true"></div>\n  </header>'),
     # Glass buttons in deep red-brown
     ("background: rgba(28, 71, 56, 0.78);   /* glass fill */", "background: rgba(84, 36, 24, 0.78);   /* glass fill, red-brown */"),

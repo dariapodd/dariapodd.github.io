@@ -3,6 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Loading intro (enterprise/intro.js): first visit of a browser session, or any visit with ?intro;
+  // never when opened at a #link or with reduced motion. If the script never runs, show the page.
+  (() => {
+    try {
+      const forced = /[?&]intro\b/.test(location.search);
+      if (!forced && (location.hash || sessionStorage.getItem("intro-seen") || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+      sessionStorage.setItem("intro-seen", "1");
+      const d = document.documentElement;
+      d.classList.add("is-intro");
+      setTimeout(() => { if (!window.heroIntro) d.classList.remove("is-intro"); }, 4000);
+    } catch (e) {}
+  })();
+</script>
 <title>Daria Podrezova: Product Designer, AI &amp; enterprise domains</title>
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -705,6 +719,47 @@
   /* #adjust: fine-tuning the fractal's position */
   .hero .julia-grab { position: absolute; z-index: 20; inset: 0; cursor: grab; touch-action: none; outline: 2px dashed var(--accent); outline-offset: -8px; }
   .hero .julia-grab:active { cursor: grabbing; }
+  /* ---------- Loading intro (enterprise/intro.js adds the stage classes to <html>) ---------- */
+  html.is-intro { overflow: hidden; scrollbar-gutter: stable; }   /* no scrolling until it ends */
+  html.is-intro .hero .julia-stars,
+  html.is-intro .hero h1::before,
+  html.is-intro body::before { opacity: 0; transition: opacity 0.3s ease; }
+  html.is-intro.s-stars .hero .julia-stars,
+  html.is-intro.s-stars .hero h1::before,
+  html.is-intro.s-stars body::before { opacity: 1; }
+  /* Typewriter: each character is a span; the caret is an accent bar on the baseline */
+  html.is-intro .hero h1 .tw { opacity: 0; }
+  html.is-intro .hero h1 .tw.on { opacity: 1; }
+  .hero h1 .tw-caret { position: relative; display: inline-block; width: 0; }
+  .hero h1 .tw-caret::after {
+    content: ""; position: absolute; left: 0.05em; bottom: 0.02em; width: 0.5em; height: 0.08em;
+    background: var(--accent); animation: tw-blink 0.8s steps(1) infinite;
+  }
+  @keyframes tw-blink { 50% { opacity: 0; } }
+  html.is-intro .hero .intro { opacity: 0; transition: opacity 0.3s ease; }
+  html.is-intro.s-sub .hero .intro { opacity: 1; }
+  /* Logo tiles: Figma's "Tip" motion (437:353), one tile after another */
+  html.is-intro .logos li { opacity: 0; }
+  html.is-intro.s-logos .logos li {
+    animation: tip-fade 0.4s cubic-bezier(0.5, 0, 0.5, 1) both,
+               tip-turn 0.9s cubic-bezier(0.05, 0.4, 0.5, 1) both,
+               tip-grow 0.8s cubic-bezier(0.05, 0.4, 0.5, 1) both,
+               tip-rise 1s cubic-bezier(0.05, 0.4, 0.5, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+  @keyframes tip-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tip-turn { from { rotate: -20deg; } to { rotate: 0deg; } }
+  @keyframes tip-grow { from { scale: 0.9; } to { scale: 1; } }
+  @keyframes tip-rise { from { translate: 0 10px; } to { translate: 0 0; } }
+  html.is-intro .resume,
+  html.is-intro .view-select,
+  html.is-intro .scroll-hint { opacity: 0; transition: opacity 0.3s ease; }
+  html.is-intro.s-ui .resume,
+  html.is-intro.s-ui .view-select,
+  html.is-intro.s-ui .scroll-hint { opacity: 1; }
+  html.is-intro main { opacity: 0; transition: opacity 0.5s ease; }
+  html.is-intro.s-done main { opacity: 1; }
+
   .julia-adjust {
     position: fixed; z-index: 40; left: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px));
     display: grid; gap: 8px; padding: 14px 16px; border-radius: 12px;
@@ -1072,6 +1127,7 @@
   </main>
 
 <script src="enterprise/surface.js" defer></script>
+<script src="enterprise/intro.js" defer></script>
 <script src="enterprise/julia.js" defer></script>
 <script src="enterprise/lorenz.js" defer></script>
 <script src="enterprise/sphere.js" defer></script>
