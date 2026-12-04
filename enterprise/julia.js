@@ -185,6 +185,7 @@ vec4 shade(vec2 fc){
 }
 // Antialiasing: one ray per pixel, then 4 more (rotated grid) only where the image has an edge:
 // the outline, a fold in front of another (a jump in depth) or a sharp change in brightness
+float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 const vec2 AA[4]=vec2[4](vec2(.125,.375),vec2(-.375,.125),vec2(-.125,-.375),vec2(.375,-.125));
 void main(){
  vec2 fc=gl_FragCoord.xy;
@@ -192,6 +193,11 @@ void main(){
  float z=min(gT,20.),lum=dot(c.rgb,vec3(.3,.6,.1));
  float edge=fwidth(c.a)+fwidth(z)/max(z,.5)*4.+fwidth(lum)*3.;
  if(edge>.06){for(int i=0;i<4;i++)c+=shade(fc+AA[i]);c/=5.;}
+ // Dithering: a little noise (about ±1.5 of 255 levels, triangular, interleaved-gradient
+ // pattern) so the soft glow doesn't show bands on 8-bit and 6-bit screens. Alpha gets the same
+ // noise and stays at least as bright as the colour (premultiplied)
+ float n=(ign(fc)+ign(fc+vec2(47.,17.))-1.)*1.5/255.;
+ c=clamp(c+n,0.,1.);c.a=max(c.a,max(c.r,max(c.g,c.b)));
  o=c;
 }`;
 const VS=`#version 300 es
