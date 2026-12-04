@@ -61,8 +61,8 @@
     if (shown < chars.length) typing = requestAnimationFrame(type);
     else toDot();
   };
-  // The caret bar slides, turns and squares up onto the full stop's place, then the dot takes over
-  const MORPH = 600;
+  // The caret morphs into the full stop on the dot's place (CSS, Figma 444:6482), then the dot takes over
+  const MORPH = 820;
   const toDot = () => {
     if (!dot) { caret.remove(); return; }
     caret.style.setProperty("--dx", dot.offsetLeft - caret.offsetLeft + "px");
