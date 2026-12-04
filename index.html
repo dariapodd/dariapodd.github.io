@@ -743,13 +743,13 @@
   @keyframes tw-blink { 50% { opacity: 0; } }
   html.is-intro .hero .intro { opacity: 0; transition: opacity 0.6s ease; }
   html.is-intro.s-sub .hero .intro { opacity: 1; }
-  /* Logo tiles: Figma's "Tip" motion (437:353) at 4/3 of its length, 100ms apart */
+  /* Logo tiles: Figma's "Tip" motion (437:353) at 2/3 of its length, 100ms apart */
   html.is-intro .logos li { opacity: 0; }
   html.is-intro.s-logos .logos li {
-    animation: tip-fade 0.53s cubic-bezier(0.5, 0, 0.5, 1) both,
-               tip-turn 1.2s cubic-bezier(0.05, 0.4, 0.5, 1) both,
-               tip-grow 1.07s cubic-bezier(0.05, 0.4, 0.5, 1) both,
-               tip-rise 1.33s cubic-bezier(0.05, 0.4, 0.5, 1) both;
+    animation: tip-fade 0.27s cubic-bezier(0.5, 0, 0.5, 1) both,
+               tip-turn 0.6s cubic-bezier(0.05, 0.4, 0.5, 1) both,
+               tip-grow 0.53s cubic-bezier(0.05, 0.4, 0.5, 1) both,
+               tip-rise 0.67s cubic-bezier(0.05, 0.4, 0.5, 1) both;
     animation-delay: calc(var(--i, 0) * 100ms);
   }
   @keyframes tip-fade { from { opacity: 0; } to { opacity: 1; } }
