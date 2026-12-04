@@ -5,12 +5,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-  // Loading intro (enterprise/intro.js): first visit of a browser session, or any visit with ?intro;
-  // never when opened at a #link or with reduced motion. If the script never runs, show the page.
+  // Loading intro (enterprise/intro.js): first visit of a browser session, a refresh while the page
+  // was at the top (the scroll position is saved when leaving), or any visit with ?intro; never
+  // when opened at a #link or with reduced motion. If the script never runs, show the page.
   (() => {
     try {
+      addEventListener("pagehide", () => sessionStorage.setItem("intro-y", String(Math.round(scrollY))));
+      const nav = performance.getEntriesByType("navigation")[0];
+      const reloadAtTop = nav && nav.type === "reload" && +(sessionStorage.getItem("intro-y") || 0) < 10;
       const forced = /[?&]intro\b/.test(location.search);
-      if (!forced && (location.hash || sessionStorage.getItem("intro-seen") || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+      if (!forced && (location.hash || (sessionStorage.getItem("intro-seen") && !reloadAtTop) || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
       sessionStorage.setItem("intro-seen", "1");
       const d = document.documentElement;
       setTimeout(() => { if (!window.heroIntro) d.classList.remove("is-intro"); }, 4000);
