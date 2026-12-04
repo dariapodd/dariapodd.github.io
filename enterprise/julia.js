@@ -93,6 +93,7 @@ uniform vec4 uC;uniform int uIter;uniform float uPow,uW,uBn,uJb;
 uniform float uCut;uniform vec3 uCutN;uniform float uCutD,uEps;
 uniform vec3 uBg0,uBg1,uShell,uP0,uP1,uP2,uP3,uLc,uGc,uLd;
 uniform float uShellMix,uFreq,uOff,uItMix,uSpec,uAO,uGlow,uShad,uAmb,uRim,uSkip;
+uniform vec2 uM;uniform float uL2;
 out vec4 o;
 mat3 gO;float gTrap,gIt,gCutHit;
 mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1,0,0,0,c,s,0,-s,c);}
@@ -171,6 +172,13 @@ void main(){
    float fre=pow(1.-max(dot(n,-rd),0.),3.);
    vec3 lin=uLc*dif*1.35+uAmb*ao*mix(uBg1+.15,vec3(1.),.5+.5*n.y);
    col=base*lin+uLc*spc+fre*uRim*ao*uGc;
+   // Mouse light: comes from the side of the screen the pointer is on, a little towards the viewer
+   if(uL2>.001){
+    vec2 m=mat2(cos(uRoll),sin(uRoll),-sin(uRoll),cos(uRoll))*uM;
+    vec3 l2=normalize(m.x*rt+m.y*up-fw*.7);
+    float d2=max(dot(n,l2),0.),s2=pow(max(dot(n,normalize(l2-rd)),0.),18.);
+    col+=uLc*(s2*1.1+d2*.12)*ao*uL2;
+   }
    col=mix(col,bg,1.-exp(-.004*t*t*t));
   }
  }
@@ -274,12 +282,26 @@ function adjust(){
   ['bg0','bg1','shell','p0','p1','p2','p3'].forEach(k=>f('u'+k[0].toUpperCase()+k.slice(1),...lin(S[k])));
   f('uLc',...lin(S.light));f('uGc',...lin(S.glowC));
   const la=S.lAz*R,le=S.lEl*R;f('uLd',Math.cos(le)*Math.sin(la),Math.sin(le),Math.cos(le)*Math.cos(la));
+  f('uM',LT.x,LT.y);f('uL2',LT.k);
   f('uShellMix',S.shellMix);f('uFreq',S.freq);f('uOff',S.off);f('uItMix',S.itMix);f('uSpec',S.spec);f('uAO',S.ao);f('uGlow',S.glow);f('uShad',S.shad);f('uAmb',S.amb);f('uRim',S.rim);
   gl.drawArrays(gl.TRIANGLES,0,3);
  }
  // Morphing: dragging across the hero shifts the Julia constant c (pointer x) and the 4D slice w
  // (pointer y). The shape eases towards the new values, so it changes slowly, and keeps them.
  const M={c:0,w:0,tc:0,tw:0};
+ // Mouse light: once the page has fully loaded (after the intro), a second light fades in and
+ // follows the pointer: it shines from the side of the screen the pointer is on, as a soft teal
+ // sheen and highlight on the object. It eases there slowly (about 1.5s to catch up) and goes
+ // back to the middle when the pointer leaves the window. Mouse only; off for touch screens.
+ const LT={x:0,y:0,tx:0,ty:0,k:0,on:false};
+ const loaded=()=>!window.heroIntro||window.heroIntro.done;
+ addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;
+  LT.on=true;LT.tx=(e.clientX/innerWidth-.5)*2;LT.ty=-(e.clientY/innerHeight-.5)*2;
+ },{passive:true});
+ document.documentElement.addEventListener('pointerleave',()=>{LT.tx=0;LT.ty=0});
+ const easeLight=dt=>{const a=1-Math.exp(-dt*2);LT.x+=(LT.tx-LT.x)*a;LT.y+=(LT.ty-LT.y)*a;
+  LT.k+=((LT.on&&loaded()?1:0)-LT.k)*(1-Math.exp(-dt*1.5))};
  const ease=k=>{const a=1-Math.exp(-k);M.c+=(M.tc-M.c)*a;M.w+=(M.tw-M.w)*a};
  // Only the image area takes the drag: on wide screens the right part of the hero (from 45% of
  // its width), and never over text (so it can still be selected), links, logo tiles or the intro
@@ -316,7 +338,7 @@ function adjust(){
  hero.addEventListener('pointerleave',()=>hero.classList.remove('is-over-fractal'));
  function frame(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(visible&&!document.hidden){tDrift+=dt*S.drift*1.5;ease(dt*1.5);draw()}
+  if(visible&&!document.hidden){tDrift+=dt*S.drift*1.5;ease(dt*1.5);easeLight(dt);draw()}
   requestAnimationFrame(frame);
  }
  const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting});io.observe(hero);
