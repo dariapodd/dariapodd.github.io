@@ -62,7 +62,7 @@
     else toDot();
   };
   // The caret morphs into the full stop on the dot's place (CSS, Figma 444:6482), then the dot takes over
-  const MORPH = 900;
+  const MORPH = 700;
   const toDot = () => {
     if (!dot) { caret.remove(); return; }
     caret.style.setProperty("--dx", dot.offsetLeft - caret.offsetLeft + "px");
