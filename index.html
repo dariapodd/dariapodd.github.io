@@ -729,9 +729,9 @@
   html.is-intro.s-stars body::before { opacity: 1; }
   /* Typewriter: each character is a span; the caret is an accent bar on the baseline (21×5 at
      60px, as in Figma). When the typing ends it morphs into the diamond full stop, following
-     Figma 444:6482 (0.82s): the bar shortens to 10px and rounds into a pill (0-0.18s), thickens
-     into a 10px square (0.18-0.29s) while its corners square up again (to 0.82s), and turns 45°
-     (0.29-0.7s). It also slides onto the dot's box: intro.js sets --dx/--dy */
+     Figma 444:6482 (0.7s, sharp corners throughout): the bar shortens to 10px (0-0.18s),
+     thickens into a 10px square (0.18-0.29s) and turns 45° (0.29-0.7s). It also slides onto the
+     dot's box: intro.js sets --dx/--dy */
   html.is-intro .hero h1 .tw { opacity: 0; }
   html.is-intro .hero h1 .tw.on { opacity: 1; }
   .hero h1 .tw-caret { position: relative; display: inline-block; width: 0; }
@@ -740,23 +740,17 @@
     background: var(--accent); animation: tw-blink 0.8s steps(1) infinite;
   }
   .hero h1 .tw-caret.to-dot::after {
-    animation: dot-shape 0.82s linear forwards,
-               dot-round 0.82s linear forwards,
-               dot-turn 0.82s linear forwards;
+    animation: dot-shape 0.7s linear forwards,
+               dot-turn 0.7s linear forwards;
   }
   @keyframes dot-shape {
     0%     { left: 0.05em; top: -0.083em; width: 0.35em; height: 0.083em; }
-    21.8%  { left: var(--dx); top: calc(var(--dy) + 5px - 0.0415em); width: 10px; height: 0.083em; }
-    35%, 100% { left: var(--dx); top: var(--dy); width: 10px; height: 10px; }
-  }
-  @keyframes dot-round {
-    0%     { border-radius: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
-    21.8%  { border-radius: 9px; animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
-    100%   { border-radius: 0; }
+    25.4%  { left: var(--dx); top: calc(var(--dy) + 5px - 0.0415em); width: 10px; height: 0.083em; }
+    40.7%, 100% { left: var(--dx); top: var(--dy); width: 10px; height: 10px; }
   }
   @keyframes dot-turn {
-    0%, 35% { rotate: 0deg; animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
-    85.9%, 100% { rotate: 45deg; }
+    0%, 40.7% { rotate: 0deg; animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+    100% { rotate: 45deg; }
   }
   @keyframes tw-blink { 50% { opacity: 0; } }
   html.is-intro .hero .intro { opacity: 0; transition: opacity 0.6s ease; }
