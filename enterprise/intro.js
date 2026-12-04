@@ -1,32 +1,32 @@
 // Loading intro for the enterprise homepage. Plays when the inline script in <head> has put
-// .is-intro on <html> (first visit of a browser session, or any visit with ?intro; never with a
-// #link or reduced motion). Timeline, from the Figma sequence (Resume file, 436:39 → 438:2102):
-//      0 –  600 ms  stars (and the ruled lines) fade in from charcoal
-//    600 – 2600 ms  the fractal appears in the centre and grows   } julia.js, which reads
-//   2600 – 3600 ms  it zooms and morphs into its place, top right } window.heroIntro
-//   3600 – 6600 ms  the headline types in; then the caret morphs into the diamond full stop
-//   6600 – 7200 ms  the intro paragraph fades in
-//   7200 ms –       logo tiles come in one after another ("Descend" motion, Figma 437:353, 1/3 of its length, 100 ms apart)
-//   then            resume button, style menu line and scroll hint fade in; scrolling unlocks
+// .is-intro on <html> (first visit of a browser session, a refresh at the top, or any visit with
+// ?intro; never with a #link or reduced motion). Text first, so it's readable straight away;
+// the fractal comes last:
+//      0 –  600 ms  stars fade in from charcoal
+//    600 – 1200 ms  the ruled lines fade in
+//   1200 – 4200 ms  the headline types in; then the caret morphs into the diamond full stop (0.7s)
+//   4900 – 5500 ms  the intro paragraph fades in
+//   5500 ms –       logo tiles come in one after another (glide from the left, 100 ms apart)
+//   then            resume button, style menu line and scroll hint glide in; scrolling unlocks
 //                   and the projects fade in
-// A click, key press, wheel or touch skips straight to the end.
+//   then            the fractal unfolds in place (julia.js, from window.heroIntro.fractal)
+// A click, key press, wheel or touch skips straight to the end (the fractal shows at once).
 (() => {
   const d = document.documentElement;
   if (!d.classList.contains("is-intro")) return;
   const hero = document.querySelector(".hero"), h1 = hero && hero.querySelector("h1");
   if (!h1) { d.classList.remove("is-intro"); return; }
 
-  // Without WebGL2 there is no fractal, so the headline starts right after the stars
-  let gl = false;
-  try { gl = !!document.createElement("canvas").getContext("webgl2"); } catch (e) {}
-  const TYPE = gl ? 3600 : 600, TYPE_LEN = 3000, SUB = 600, STAGGER = 100, UI = 600, MAIN = 1000;
+  const LINES = 600, TYPE = 1200, TYPE_LEN = 3000, MORPH = 700, SUB = 600, STAGGER = 100, UI = 600, MAIN = 1000;
   const logos = [...hero.querySelectorAll(".logos li")];
-  const LOGOS = TYPE + TYPE_LEN + SUB;
+  const SUB_AT = TYPE + TYPE_LEN + MORPH;
+  const LOGOS = SUB_AT + SUB;
   const BUTTONS = LOGOS + STAGGER * Math.max(0, logos.length - 1) + 200;   // last tile mostly settled
   const DONE = BUTTONS + UI;
 
   scrollTo(0, 0);
-  window.heroIntro = { t0: performance.now(), done: false };
+  // fractal: when julia.js starts unfolding it (ms after t0); skipped: show it as it ends up
+  window.heroIntro = { t0: performance.now(), done: false, skipped: false, fractal: DONE };
   logos.forEach((li, i) => li.style.setProperty("--i", i));
 
   // Typewriter: every character of the headline in its own span, shown one by one, with a caret
@@ -62,7 +62,6 @@
     else toDot();
   };
   // The caret morphs into the full stop on the dot's place (CSS, Figma 444:6482), then the dot takes over
-  const MORPH = 700;
   const toDot = () => {
     if (!dot) { caret.remove(); return; }
     caret.style.setProperty("--dx", dot.offsetLeft - caret.offsetLeft + "px");
@@ -74,7 +73,8 @@
   // Stage classes on <html>; the CSS (index.html, "Loading intro") turns each part on
   requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("s-stars")));
   at(TYPE, () => { h1.prepend(caret); typing = requestAnimationFrame(type); });
-  at(TYPE + TYPE_LEN, () => d.classList.add("s-sub"));
+  at(LINES, () => d.classList.add("s-lines"));
+  at(SUB_AT, () => d.classList.add("s-sub"));
   at(LOGOS, () => d.classList.add("s-logos"));
   at(BUTTONS, () => d.classList.add("s-ui"));
   at(DONE, () => finish(false));
@@ -87,11 +87,12 @@
     removeEventListener("keydown", skip); removeEventListener("pointerdown", skip);
     removeEventListener("wheel", skip); removeEventListener("touchstart", skip);
     window.heroIntro.done = true;
+    if (skipped) window.heroIntro.skipped = true;
     if (skipped) { chars.forEach((c) => c.classList.add("on")); if (dot) dot.classList.add("on"); caret.remove(); }
-    d.classList.add("s-stars", "s-sub", "s-logos", "s-ui", "s-done");
+    d.classList.add("s-stars", "s-lines", "s-sub", "s-logos", "s-ui", "s-done");
     // Once the last fades have run, drop the intro classes and the per-character spans
     setTimeout(() => {
-      d.classList.remove("is-intro", "s-stars", "s-sub", "s-logos", "s-ui", "s-done");
+      d.classList.remove("is-intro", "s-stars", "s-lines", "s-sub", "s-logos", "s-ui", "s-done");
       h1.innerHTML = original;
       logos.forEach((li) => li.style.removeProperty("--i"));
       document.dispatchEvent(new Event("intro-done"));

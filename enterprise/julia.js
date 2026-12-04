@@ -13,14 +13,12 @@ hero.prepend(cv,veil);
 //  - 600-1024px: it brightens evenly to the full left-to-right fade (veil at full strength)
 //  - 1024-1440px: the fade and the veil ease off; 1440px and wider: no fade, no veil
 const DIM_FROM=600,VEIL_FROM=1024,VEIL_TO=1440,DIM_MIN=.35;
-// During the loading intro the fractal starts in the centre with no fade or veil; vp eases them in
-let vp=window.heroIntro&&!window.heroIntro.done?0:1;
 const fadeVeil=()=>{
  const w=hero.clientWidth,cl=x=>Math.max(0,Math.min(1,x));
  const b=DIM_MIN+(1-DIM_MIN)*cl((w-DIM_FROM)/(VEIL_FROM-DIM_FROM));   // overall brightness
  const t=cl((w-VEIL_FROM)/(VEIL_TO-VEIL_FROM));                       // fade and veil easing off
- veil.style.opacity=(1-t)*vp;
- const a=k=>(1+(b*(k+(1-k)*t)-1)*vp).toFixed(3);
+ veil.style.opacity=1-t;
+ const a=k=>(b*(k+(1-k)*t)).toFixed(3);
  cv.style.webkitMaskImage=cv.style.maskImage=`linear-gradient(90deg, rgba(0,0,0,${a(.1)}) 0%, rgba(0,0,0,${a(.3)}) 38%, rgba(0,0,0,${a(1)}) 70%)`;
 };
 fadeVeil();new ResizeObserver(fadeVeil).observe(hero);
@@ -210,13 +208,12 @@ const LIGHT_GAIN=2;
 // Every screen size uses the laptop position, with the fractal on the right ("narrow" is kept in
 // POSITION, unused, in case phones need their own again)
 const layout=()=>'wide';
-// Loading intro (enterprise/intro.js sets window.heroIntro when it plays), times in ms:
-//  600-2600  fades in and grows in the centre of the screen: c·real goes from -0.861 (nothing
-//            there yet) to -0.017, the rest of c and the 4D slice as in START
-//  2600-3600 zooms and morphs into place: position to POSITION.wide, c and w to the site's values
-const INTRO={start:{cx:-.861,cy:.163,cz:.56,cw:-.599,w:-.753},grownCx:-.017,
- centre:{roll:0,yaw:4.145775390625007,pitch:.6840480957031247},size:.8,fade:[600,1100],grow:[600,2600],zoom:[2600,3600]};
-const introTime=()=>{const I=window.heroIntro;if(!I||I.done)return null;const t=performance.now()-I.t0;return t<INTRO.zoom[1]?t:null};
+// Loading intro (enterprise/intro.js sets window.heroIntro when it plays): the fractal comes
+// last, once the text and buttons are in. It unfolds in place from c·real -1.2 and slice w -0.8
+// (nothing there yet) to the site's values over 3s, fading in over the first 0.6s, while it
+// drifts as usual. Skipping the intro shows it as it ends up.
+const INTRO={cx:-1.2,w:-.8,unfold:3000,fade:600};
+const introTime=()=>{const I=window.heroIntro;if(!I||I.skipped||I.fractal==null)return null;const t=performance.now()-I.t0-I.fractal;return t<INTRO.unfold?t:null};
 let inIntro=false;
 // Fine-tuning: open the page with #adjust. Drag moves the object, Shift-drag turns it clockwise or
 // anticlockwise, Alt-drag orbits the camera, scroll zooms. "Copy position" puts the JSON on the
@@ -274,15 +271,10 @@ function adjust(){
   const it=introTime();
   if(it!=null){
    const cl=x=>Math.max(0,Math.min(1,x)),io=x=>(x=cl(x))<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,mix=(a,b,k)=>a+(b-a)*k;
-   const g=io((it-INTRO.grow[0])/(INTRO.grow[1]-INTRO.grow[0])),z=io((it-INTRO.zoom[0])/(INTRO.zoom[1]-INTRO.zoom[0]));
-   const A=INTRO.start,vh=innerHeight,hh=hero.clientHeight,C=INTRO.centre;
-   // Centre of the screen (not of the hero, which can be taller), sized to the screen
-   const cen={u:.5,v:Math.min(.5,vh/2/hh),z:INTRO.size*Math.min(vh,innerWidth*.8)/hh,roll:C.roll,yaw:C.yaw,pitch:C.pitch};
-   L={};for(const k in cen)L[k]=mix(cen[k],POS[layout()][k],z);
-   c=[mix(mix(A.cx,INTRO.grownCx,g),S.cx,z),mix(A.cy,S.cy,z),mix(A.cz,S.cz,z),mix(A.cw,S.cw,z)];w=mix(A.w,S.w,z);
-   cv.style.opacity=cl((it-INTRO.fade[0])/(INTRO.fade[1]-INTRO.fade[0])).toFixed(3);
-   vp=z;fadeVeil();inIntro=true;
-  }else if(inIntro){inIntro=false;vp=1;fadeVeil();cv.style.opacity=''}
+   const k=io(it/INTRO.unfold);
+   c=[mix(INTRO.cx,S.cx,k),S.cy,S.cz,S.cw];w=mix(INTRO.w,S.w,k);
+   cv.style.opacity=cl(it/INTRO.fade).toFixed(3);inIntro=true;
+  }else if(inIntro){inIntro=false;cv.style.opacity=''}
   f('uShift',(L.u-.5)*2*asp,(.5-L.v)*2);f('uRoll',L.roll);f('uExp',Math.pow(2,EXPOSURE));
   const dA=S.drift*.12;
   f('uRes',W,H);f('uYaw',L.yaw);f('uPitch',L.pitch);f('uDist',S.dist/L.z);
