@@ -153,11 +153,11 @@ const EXPOSURE=-0.6;
 // POSITION, unused, in case phones need their own again)
 const layout=()=>'wide';
 // Loading intro (enterprise/intro.js sets window.heroIntro when it plays), times in ms:
-//  300-800   fades in and grows in the centre of the screen: c·real goes from -0.861 (nothing
+//  600-1600  fades in and grows in the centre of the screen: c·real goes from -0.861 (nothing
 //            there yet) to -0.017, the rest of c and the 4D slice as in START
-//  800-1300  zooms and morphs into place: position to POSITION.wide, c and w to the site's values
+//  1600-2600 zooms and morphs into place: position to POSITION.wide, c and w to the site's values
 const INTRO={start:{cx:-.861,cy:.163,cz:.56,cw:-.599,w:-.753},grownCx:-.017,
- centre:{roll:0,yaw:4.145775390625007,pitch:.6840480957031247},size:.8,fade:[300,550],grow:[300,800],zoom:[800,1300]};
+ centre:{roll:0,yaw:4.145775390625007,pitch:.6840480957031247},size:.8,fade:[600,1100],grow:[600,1600],zoom:[1600,2600]};
 const introTime=()=>{const I=window.heroIntro;if(!I||I.done)return null;const t=performance.now()-I.t0;return t<INTRO.zoom[1]?t:null};
 let inIntro=false;
 // Fine-tuning: open the page with #adjust. Drag moves the object, Shift-drag turns it clockwise or

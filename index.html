@@ -723,7 +723,7 @@
   html.is-intro { overflow: hidden; scrollbar-gutter: stable; }   /* no scrolling until it ends */
   html.is-intro .hero .julia-stars,
   html.is-intro .hero h1::before,
-  html.is-intro body::before { opacity: 0; transition: opacity 0.3s ease; }
+  html.is-intro body::before { opacity: 0; transition: opacity 0.6s ease; }
   html.is-intro.s-stars .hero .julia-stars,
   html.is-intro.s-stars .hero h1::before,
   html.is-intro.s-stars body::before { opacity: 1; }
@@ -736,16 +736,16 @@
     background: var(--accent); animation: tw-blink 0.8s steps(1) infinite;
   }
   @keyframes tw-blink { 50% { opacity: 0; } }
-  html.is-intro .hero .intro { opacity: 0; transition: opacity 0.3s ease; }
+  html.is-intro .hero .intro { opacity: 0; transition: opacity 0.6s ease; }
   html.is-intro.s-sub .hero .intro { opacity: 1; }
-  /* Logo tiles: Figma's "Tip" motion (437:353), one tile after another */
+  /* Logo tiles: Figma's "Tip" motion (437:353) at half speed, one tile after another */
   html.is-intro .logos li { opacity: 0; }
   html.is-intro.s-logos .logos li {
-    animation: tip-fade 0.4s cubic-bezier(0.5, 0, 0.5, 1) both,
-               tip-turn 0.9s cubic-bezier(0.05, 0.4, 0.5, 1) both,
-               tip-grow 0.8s cubic-bezier(0.05, 0.4, 0.5, 1) both,
-               tip-rise 1s cubic-bezier(0.05, 0.4, 0.5, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation: tip-fade 0.8s cubic-bezier(0.5, 0, 0.5, 1) both,
+               tip-turn 1.8s cubic-bezier(0.05, 0.4, 0.5, 1) both,
+               tip-grow 1.6s cubic-bezier(0.05, 0.4, 0.5, 1) both,
+               tip-rise 2s cubic-bezier(0.05, 0.4, 0.5, 1) both;
+    animation-delay: calc(var(--i, 0) * 200ms);
   }
   @keyframes tip-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes tip-turn { from { rotate: -20deg; } to { rotate: 0deg; } }
@@ -753,11 +753,11 @@
   @keyframes tip-rise { from { translate: 0 10px; } to { translate: 0 0; } }
   html.is-intro .resume,
   html.is-intro .view-select,
-  html.is-intro .scroll-hint { opacity: 0; transition: opacity 0.3s ease; }
+  html.is-intro .scroll-hint { opacity: 0; transition: opacity 0.6s ease; }
   html.is-intro.s-ui .resume,
   html.is-intro.s-ui .view-select,
   html.is-intro.s-ui .scroll-hint { opacity: 1; }
-  html.is-intro main { opacity: 0; transition: opacity 0.5s ease; }
+  html.is-intro main { opacity: 0; transition: opacity 1s ease; }
   html.is-intro.s-done main { opacity: 1; }
 
   .julia-adjust {

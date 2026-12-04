@@ -1,12 +1,12 @@
 // Loading intro for the enterprise homepage. Plays when the inline script in <head> has put
 // .is-intro on <html> (first visit of a browser session, or any visit with ?intro; never with a
 // #link or reduced motion). Timeline, from the Figma sequence (Resume file, 436:39 → 438:2102):
-//      0 –  300 ms  stars (and the ruled lines) fade in from charcoal
-//    300 –  800 ms  the fractal appears in the centre and grows   } julia.js, which reads
-//    800 – 1300 ms  it zooms and morphs into its place, top right } window.heroIntro
-//   1300 – 3300 ms  the headline types in
-//   3300 – 3600 ms  the intro paragraph fades in
-//   3600 ms –       logo tiles come in one after another ("Tip" motion, Figma 437:353)
+//      0 –  600 ms  stars (and the ruled lines) fade in from charcoal
+//    600 – 1600 ms  the fractal appears in the centre and grows   } julia.js, which reads
+//   1600 – 2600 ms  it zooms and morphs into its place, top right } window.heroIntro
+//   2600 – 6600 ms  the headline types in
+//   6600 – 7200 ms  the intro paragraph fades in
+//   7200 ms –       logo tiles come in one after another ("Tip" motion, Figma 437:353, at half speed)
 //   then            resume button, style menu line and scroll hint fade in; scrolling unlocks
 //                   and the projects fade in
 // A click, key press, wheel or touch skips straight to the end.
@@ -19,10 +19,10 @@
   // Without WebGL2 there is no fractal, so the headline starts right after the stars
   let gl = false;
   try { gl = !!document.createElement("canvas").getContext("webgl2"); } catch (e) {}
-  const TYPE = gl ? 1300 : 300, TYPE_LEN = 2000, SUB = 300, STAGGER = 100, UI = 300, MAIN = 500;
+  const TYPE = gl ? 2600 : 600, TYPE_LEN = 4000, SUB = 600, STAGGER = 200, UI = 600, MAIN = 1000;
   const logos = [...hero.querySelectorAll(".logos li")];
   const LOGOS = TYPE + TYPE_LEN + SUB;
-  const BUTTONS = LOGOS + STAGGER * Math.max(0, logos.length - 1) + 500;   // last tile mostly settled
+  const BUTTONS = LOGOS + STAGGER * Math.max(0, logos.length - 1) + 1000;   // last tile mostly settled
   const DONE = BUTTONS + UI;
 
   scrollTo(0, 0);
