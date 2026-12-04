@@ -9,7 +9,7 @@
 //   5500 ms –       logo tiles come in one after another (glide from the left, 100 ms apart)
 //   then            resume button, style menu line and scroll hint glide in; scrolling unlocks
 //                   and the projects fade in
-//   then            the fractal unfolds in place (julia.js, from window.heroIntro.fractal)
+//   4900 ms –       meanwhile the fractal unfolds in place, with the paragraph (julia.js, window.heroIntro.fractal)
 // A click, key press, wheel or touch skips straight to the end (the fractal shows at once).
 (() => {
   const d = document.documentElement;
@@ -26,7 +26,7 @@
 
   scrollTo(0, 0);
   // fractal: when julia.js starts unfolding it (ms after t0); skipped: show it as it ends up
-  window.heroIntro = { t0: performance.now(), done: false, skipped: false, fractal: DONE };
+  window.heroIntro = { t0: performance.now(), done: false, skipped: false, fractal: SUB_AT };
   logos.forEach((li, i) => li.style.setProperty("--i", i));
 
   // Typewriter: every character of the headline in its own span, shown one by one, with a caret
