@@ -29,7 +29,8 @@ fadeVeil();new ResizeObserver(fadeVeil).observe(hero);
 // same places on every load. They drift very slowly to the right with parallax (each star has a
 // depth: nearer ones are larger and move faster, about 1.5-7 px/s) and wrap around. Towards the
 // edges a lens-like chromatic aberration splits each star into a red copy pushed outwards and a
-// cyan one pulled inwards (they add back up to the star's colour). Still for reduced motion;
+// cyan one pulled inwards (they add back up to the star's colour). Each star has a soft glow
+// around it (a pre-drawn radial gradient, cheap to stamp every frame). Still for reduced motion;
 // paused while the hero is off-screen or the tab is hidden.
 (()=>{
  const st=document.createElement('canvas');st.className='julia-stars';st.setAttribute('aria-hidden','true');
@@ -39,22 +40,30 @@ fadeVeil();new ResizeObserver(fadeVeil).observe(hero);
  const stars=[];
  for(let i=0;i<420;i++){
   const x=rnd(),y=rnd(),big=rnd()<.035,z=big?.75+rnd()*.25:rnd()*.8;   // z: depth, 1 = nearest
-  stars.push({x,y,z,r:big?1.6+rnd()*1.6:.4+.65*z,a:big?.22+rnd()*.18:.16+.3*z});
+  stars.push({x,y,z,r:big?1+rnd()*.9:.3+.45*z,a:big?.3+rnd()*.2:.2+.35*z});
  }
  const SPEED=[1.5,7],CA=3;   // px/s for the farthest and nearest stars; aberration at the corners, px
  let w=0,h=0;
  const size=()=>{const dpr=Math.min(devicePixelRatio||1,2);w=hero.clientWidth;h=hero.clientHeight;
   st.width=Math.round(w*dpr);st.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};
- const dot=(x,y,r,c)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()};
+ // Glow sprites, one per colour: a radial gradient that fades out quickly from the centre
+ const GLOW=7,GLOW_A=.8;   // glow radius as a multiple of the star's, and its strength
+ const sprite=rgb=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,`rgba(${rgb},1)`);gr.addColorStop(.25,`rgba(${rgb},.35)`);gr.addColorStop(.6,`rgba(${rgb},.08)`);gr.addColorStop(1,`rgba(${rgb},0)`);
+  g.fillStyle=gr;g.fillRect(0,0,64,64);return c};
+ const SPR={'221,220,200':sprite('221,220,200'),'221,0,0':sprite('221,0,0'),'0,220,200':sprite('0,220,200')};
+ const dot=(x,y,r,rgb,a)=>{
+  const gr=Math.max(4,r*GLOW);ctx.globalAlpha=a*GLOW_A;ctx.drawImage(SPR[rgb],x-gr,y-gr,gr*2,gr*2);ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=`rgba(${rgb},${a})`;ctx.fill()};
  const paint=()=>{
   ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';
   const cx=w/2,cy=h/2,R=Math.hypot(cx,cy);
   for(const t of stars){
    const x=t.x*w,y=t.y*h,dx=(x-cx)/R,dy=(y-cy)/R,k=CA*(dx*dx+dy*dy);   // grows towards the edges
-   if(k<.25){dot(x,y,t.r,`rgba(221,220,200,${t.a})`);continue}
+   if(k<.25){dot(x,y,t.r,'221,220,200',t.a);continue}
    const d=Math.hypot(dx,dy)||1,ox=dx/d*k,oy=dy/d*k;
-   dot(x+ox,y+oy,t.r,`rgba(221,0,0,${t.a})`);
-   dot(x-ox,y-oy,t.r,`rgba(0,220,200,${t.a})`);
+   dot(x+ox,y+oy,t.r,'221,0,0',t.a);
+   dot(x-ox,y-oy,t.r,'0,220,200',t.a);
   }
   ctx.globalCompositeOperation='source-over';
  };
