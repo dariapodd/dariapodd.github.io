@@ -132,15 +132,17 @@ float map(vec3 p){
  return d;
 }
 vec3 pal(float s){return s<.3333?mix(uP0,uP1,s*3.):s<.6667?mix(uP1,uP2,s*3.-1.):mix(uP2,uP3,s*3.-2.);}
-void main(){
- vec2 uv=(2.*gl_FragCoord.xy-uRes)/uRes.y;
+float gT;
+vec4 shade(vec2 fc){
+ gT=1e3;
+ vec2 uv=(2.*fc-uRes)/uRes.y;
  uv-=uShift;
  uv=mat2(cos(uRoll),sin(uRoll),-sin(uRoll),cos(uRoll))*uv;
  gO=rx(uRot.x)*ry(uRot.y)*rz(uRot.z);
  vec3 ro=uDist*vec3(cos(uPitch)*sin(uYaw),sin(uPitch),cos(uPitch)*cos(uYaw));
  vec3 fw=normalize(-ro),rt=normalize(cross(fw,vec3(0,1,0))),up=cross(rt,fw);
  vec3 rd=normalize(uv.x*rt+uv.y*up+2.*fw);
- vec2 q=gl_FragCoord.xy/uRes;
+ vec2 q=fc/uRes;
  vec3 bg=mix(uBg1,uBg0,smoothstep(0.,1.,q.y));
  bg*=1.-.35*dot(q-.5,q-.5);
  vec3 col=bg;float glow=0.;bool hit=false;
@@ -154,6 +156,7 @@ void main(){
    t+=d*.8;if(t>tf)break;
   }
   if(hit){
+   gT=t;
    vec3 p=ro+rd*t;float e=max(uEps*t,1e-4)*.5;vec2 k=vec2(1,-1);
    vec3 n=normalize(k.xyy*map(p+k.xyy*e)+k.yyx*map(p+k.yyx*e)+k.yxy*map(p+k.yxy*e)+k.xxx*map(p+k.xxx*e));
    map(p);float cut=gCutHit,tr=gTrap,it=gIt;
@@ -177,8 +180,19 @@ void main(){
  vec3 gc=uGc*min(glow,1.5)*uGlow*uExp;
  // The object is opaque; around it only the glow shows, so the hero's own background and the
  // headline's ruled lines show through (premultiplied alpha)
- if(hit){col=col*uExp+gc*.25;o=vec4(pow(max(col,0.),vec3(1./2.2)),1);}
- else{vec3 g=pow(max(gc,0.),vec3(1./2.2));o=vec4(g,clamp(max(g.r,max(g.g,g.b)),0.,1.));}
+ if(hit){col=col*uExp+gc*.25;return vec4(pow(max(col,0.),vec3(1./2.2)),1);}
+ vec3 g=pow(max(gc,0.),vec3(1./2.2));return vec4(g,clamp(max(g.r,max(g.g,g.b)),0.,1.));
+}
+// Antialiasing: one ray per pixel, then 4 more (rotated grid) only where the image has an edge:
+// the outline, a fold in front of another (a jump in depth) or a sharp change in brightness
+const vec2 AA[4]=vec2[4](vec2(.125,.375),vec2(-.375,.125),vec2(-.125,-.375),vec2(.375,-.125));
+void main(){
+ vec2 fc=gl_FragCoord.xy;
+ vec4 c=shade(fc);
+ float z=min(gT,20.),lum=dot(c.rgb,vec3(.3,.6,.1));
+ float edge=fwidth(c.a)+fwidth(z)/max(z,.5)*4.+fwidth(lum)*3.;
+ if(edge>.06){for(int i=0;i<4;i++)c+=shade(fc+AA[i]);c/=5.;}
+ o=c;
 }`;
 const VS=`#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0,1);}`;
