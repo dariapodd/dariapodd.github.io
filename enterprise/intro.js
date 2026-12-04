@@ -4,9 +4,9 @@
 //      0 –  600 ms  stars (and the ruled lines) fade in from charcoal
 //    600 – 2600 ms  the fractal appears in the centre and grows   } julia.js, which reads
 //   2600 – 3600 ms  it zooms and morphs into its place, top right } window.heroIntro
-//   3600 – 5600 ms  the headline types in; then the caret morphs into the diamond full stop
-//   5600 – 6200 ms  the intro paragraph fades in
-//   6200 ms –       logo tiles come in one after another ("Descend" motion, Figma 437:353, 1/3 of its length, 100 ms apart)
+//   3600 – 6000 ms  the headline types in; then the caret morphs into the diamond full stop
+//   6000 – 6600 ms  the intro paragraph fades in
+//   6600 ms –       logo tiles come in one after another ("Descend" motion, Figma 437:353, 1/3 of its length, 100 ms apart)
 //   then            resume button, style menu line and scroll hint fade in; scrolling unlocks
 //                   and the projects fade in
 // A click, key press, wheel or touch skips straight to the end.
@@ -19,7 +19,7 @@
   // Without WebGL2 there is no fractal, so the headline starts right after the stars
   let gl = false;
   try { gl = !!document.createElement("canvas").getContext("webgl2"); } catch (e) {}
-  const TYPE = gl ? 3600 : 600, TYPE_LEN = 2000, SUB = 600, STAGGER = 100, UI = 600, MAIN = 1000;
+  const TYPE = gl ? 3600 : 600, TYPE_LEN = 2400, SUB = 600, STAGGER = 100, UI = 600, MAIN = 1000;
   const logos = [...hero.querySelectorAll(".logos li")];
   const LOGOS = TYPE + TYPE_LEN + SUB;
   const BUTTONS = LOGOS + STAGGER * Math.max(0, logos.length - 1) + 200;   // last tile mostly settled
