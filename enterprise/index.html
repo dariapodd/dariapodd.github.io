@@ -756,8 +756,8 @@
   @keyframes tw-blink { 50% { opacity: 0; } }
   html.is-intro .hero .intro { opacity: 0; transition: opacity 0.6s ease; }
   html.is-intro.s-sub .hero .intro { opacity: 1; }
-  /* Logo tiles: Figma's "Descend" motion (437:353: fade in 0.4s, drop 40px in 0.6s) at 1/3 of
-     its length, 100ms apart */
+  /* Logo tiles glide in from the left: Figma's "Descend" timing (437:353: fade in 0.4s, move
+     40px in 0.6s) at 1/3 of its length, sideways instead of down, 100ms apart */
   html.is-intro .logos li { opacity: 0; }
   html.is-intro.s-logos .logos li {
     animation: tile-fade 0.13s cubic-bezier(0.5, 0, 0.5, 1) both,
@@ -765,13 +765,20 @@
     animation-delay: calc(var(--i, 0) * 100ms);
   }
   @keyframes tile-fade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes tile-drop { from { translate: 0 -40px; } to { translate: 0 0; } }
+  @keyframes tile-drop { from { translate: -40px 0; } to { translate: 0 0; } }
+  /* The style menu line and the resume button glide down from above, the scroll hint up from
+     below (translate, so the hint's own centring transform stays) */
   html.is-intro .resume,
   html.is-intro .view-select,
-  html.is-intro .scroll-hint { opacity: 0; transition: opacity 0.6s ease; }
+  html.is-intro .scroll-hint {
+    opacity: 0;
+    transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.05, 0.4, 0.5, 1);
+  }
+  html.is-intro .resume, html.is-intro .view-select { translate: 0 -24px; }
+  html.is-intro .scroll-hint { translate: 0 24px; }
   html.is-intro.s-ui .resume,
   html.is-intro.s-ui .view-select,
-  html.is-intro.s-ui .scroll-hint { opacity: 1; }
+  html.is-intro.s-ui .scroll-hint { opacity: 1; translate: 0 0; }
   html.is-intro main { opacity: 0; transition: opacity 1s ease; }
   html.is-intro.s-done main { opacity: 1; }
 
