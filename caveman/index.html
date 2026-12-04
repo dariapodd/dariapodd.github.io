@@ -202,6 +202,15 @@
     background: var(--ink);
     transform: rotate(45deg);
   }
+  /* Idle: once the page has loaded, the dot turns 90° clockwise every 20s (a 0.6s turn at the
+     end of each cycle; a diamond turned 90° looks the same, so it just ticks round) */
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.is-intro) .hero h1 .dot { animation: dot-tick 20s infinite; }
+  }
+  @keyframes dot-tick {
+    0%, 97% { transform: rotate(45deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+    100%    { transform: rotate(135deg); }
+  }
 
   @media (max-width: 700px) {
     .hero h1 { font-size: 27px; } /* 60px words like "DESIGNER," are wider than a phone; 40px ÷ 1.5 */
