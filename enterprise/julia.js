@@ -25,8 +25,12 @@ const fadeVeil=()=>{
 };
 fadeVeil();new ResizeObserver(fadeVeil).observe(hero);
 // Stars behind the fractal, like the stray points around the Lorenz attractor further down:
-// warm grey (#dddcc8) dots, mostly tiny, a few larger and softer, a little denser towards the
-// object on the right. Seeded, so they sit in the same places on every load.
+// warm grey (#dddcc8) dots, mostly tiny, a few larger and softer. Seeded, so they start in the
+// same places on every load. They drift very slowly to the right with parallax (each star has a
+// depth: nearer ones are larger and move faster, about 1.5-7 px/s) and wrap around. Towards the
+// edges a lens-like chromatic aberration splits each star into a red copy pushed outwards and a
+// cyan one pulled inwards (they add back up to the star's colour). Still for reduced motion;
+// paused while the hero is off-screen or the tab is hidden.
 (()=>{
  const st=document.createElement('canvas');st.className='julia-stars';st.setAttribute('aria-hidden','true');
  cv.before(st);
@@ -34,16 +38,40 @@ fadeVeil();new ResizeObserver(fadeVeil).observe(hero);
  let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const stars=[];
  for(let i=0;i<420;i++){
-  const x=Math.pow(rnd(),.75),y=rnd(),big=rnd()<.035;   // x: more stars to the right
-  stars.push({x,y,r:big?1.6+rnd()*1.6:.45+rnd()*.55,a:big?.22+rnd()*.18:.18+rnd()*.3});
+  const x=rnd(),y=rnd(),big=rnd()<.035,z=big?.75+rnd()*.25:rnd()*.8;   // z: depth, 1 = nearest
+  stars.push({x,y,z,r:big?1.6+rnd()*1.6:.4+.65*z,a:big?.22+rnd()*.18:.16+.3*z});
  }
+ const SPEED=[1.5,7],CA=3;   // px/s for the farthest and nearest stars; aberration at the corners, px
+ let w=0,h=0;
+ const size=()=>{const dpr=Math.min(devicePixelRatio||1,2);w=hero.clientWidth;h=hero.clientHeight;
+  st.width=Math.round(w*dpr);st.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};
+ const dot=(x,y,r,c)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()};
  const paint=()=>{
-  const dpr=Math.min(devicePixelRatio||1,2),w=hero.clientWidth,h=hero.clientHeight;
-  st.width=Math.round(w*dpr);st.height=Math.round(h*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  for(const t of stars){ctx.beginPath();ctx.arc(t.x*w,t.y*h,t.r,0,Math.PI*2);ctx.fillStyle=`rgba(221,220,200,${t.a})`;ctx.fill()}
+  ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';
+  const cx=w/2,cy=h/2,R=Math.hypot(cx,cy);
+  for(const t of stars){
+   const x=t.x*w,y=t.y*h,dx=(x-cx)/R,dy=(y-cy)/R,k=CA*(dx*dx+dy*dy);   // grows towards the edges
+   if(k<.25){dot(x,y,t.r,`rgba(221,220,200,${t.a})`);continue}
+   const d=Math.hypot(dx,dy)||1,ox=dx/d*k,oy=dy/d*k;
+   dot(x+ox,y+oy,t.r,`rgba(221,0,0,${t.a})`);
+   dot(x-ox,y-oy,t.r,`rgba(0,220,200,${t.a})`);
+  }
+  ctx.globalCompositeOperation='source-over';
  };
- paint();new ResizeObserver(paint).observe(hero);
+ size();paint();
+ new ResizeObserver(()=>{size();paint()}).observe(hero);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let on=true,last=performance.now();
+ new IntersectionObserver(e=>{on=e[0].isIntersecting}).observe(hero);
+ const tick=now=>{
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(on&&!document.hidden&&w){
+   for(const t of stars){t.x+=dt*(SPEED[0]+(SPEED[1]-SPEED[0])*t.z)/w;if(t.x>1.01)t.x-=1.02}
+   paint();
+  }
+  requestAnimationFrame(tick);
+ };
+ requestAnimationFrame(tick);
 })();
 const gl=cv.getContext('webgl2',{antialias:false});
 if(!gl){cv.remove();return}

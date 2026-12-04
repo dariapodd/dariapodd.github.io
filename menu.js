@@ -182,7 +182,7 @@
     let seen = false;
     try { seen = sessionStorage.getItem("welcome-seen") === "1"; sessionStorage.setItem("welcome-seen", "1"); } catch (e) {}
     if (!seen) {
-      const later = () => setTimeout(open, 1200);
+      const later = () => setTimeout(open, 2400);
       // Wait for the loading intro (enterprise/intro.js) to finish first
       if (document.documentElement.classList.contains("is-intro")) document.addEventListener("intro-done", later, { once: true });
       else if (document.readyState === "complete") later();
