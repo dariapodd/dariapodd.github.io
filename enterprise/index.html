@@ -291,7 +291,7 @@
   /* Pinned 36px above the bottom edge, centred; fades out once the page is scrolled */
   .scroll-hint {
     position: fixed;
-    z-index: 4;
+    z-index: 5;   /* over the project blocks and their diamonds (4) */
     left: 50%;
     bottom: 36px;
     transform: translateX(-50%);
@@ -866,8 +866,11 @@
       <li tabindex="0"><img src="../enterprise/assets/logo-1c-rarus.svg" alt="1C-Rarus, major ERP vendor and consultancy in Europe"><span class="tip" aria-hidden="true"><b>1C-Rarus</b><span>Major ERP vendor and consultancy in Europe</span></span></li>
     </ul>
 
-    <a class="scroll-hint" href="#project-1">scroll down for projects and recommendations ↓</a>
   </header>
+
+  <!-- Outside the header: the hero is its own stacking context (isolation), and the hint must sit
+       above the project blocks -->
+  <a class="scroll-hint" href="#project-1">scroll down for projects and recommendations ↓</a>
 
   <main>
     <section class="project project--black" aria-labelledby="project-1">
