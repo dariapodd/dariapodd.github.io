@@ -6,7 +6,7 @@
 //   1600 – 2600 ms  it zooms and morphs into its place, top right } window.heroIntro
 //   2600 – 4600 ms  the headline types in; then the caret morphs into the diamond full stop
 //   4600 – 5200 ms  the intro paragraph fades in
-//   5200 ms –       logo tiles come in one after another ("Tip" motion, Figma 437:353, 2/3 of its length, 100 ms apart)
+//   5200 ms –       logo tiles come in one after another ("Descend" motion, Figma 437:353, 1/3 of its length, 100 ms apart)
 //   then            resume button, style menu line and scroll hint fade in; scrolling unlocks
 //                   and the projects fade in
 // A click, key press, wheel or touch skips straight to the end.
@@ -22,7 +22,7 @@
   const TYPE = gl ? 2600 : 600, TYPE_LEN = 2000, SUB = 600, STAGGER = 100, UI = 600, MAIN = 1000;
   const logos = [...hero.querySelectorAll(".logos li")];
   const LOGOS = TYPE + TYPE_LEN + SUB;
-  const BUTTONS = LOGOS + STAGGER * Math.max(0, logos.length - 1) + 335;   // last tile mostly settled
+  const BUTTONS = LOGOS + STAGGER * Math.max(0, logos.length - 1) + 200;   // last tile mostly settled
   const DONE = BUTTONS + UI;
 
   scrollTo(0, 0);
